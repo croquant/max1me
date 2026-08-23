@@ -1,0 +1,204 @@
+:root {
+  --line: #c0cad5;
+  --cell: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+}
+
+* { box-sizing: border-box; }
+
+html, body { touch-action: manipulation; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f4f6f8;
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+main {
+  width: min(94vw, 460px);
+  padding: 22px 0 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+h1 { margin: 0; font-size: 30px; letter-spacing: .4px; }
+.subtitle { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.toolbar button {
+  font: inherit;
+  background: #0f172a;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.toolbar button:hover { background: #1e293b; }
+
+#grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  width: min(92vw, 400px);
+  aspect-ratio: 1;
+  background: var(--cell);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 22px rgba(15, 23, 42, .10);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cell {
+  border: 0;
+  background: var(--cell);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font: inherit;
+}
+.cell:nth-child(6n) { border-right: none; }
+.cell:nth-child(n + 31) { border-bottom: none; }
+.cell:hover { background: #f8fafc; }
+
+.cell.fixed { background: #e8eef5; cursor: default; }
+.cell.fixed:hover { background: #e8eef5; }
+
+.cell .sym {
+  font-size: min(9vw, 36px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.cell.bad { background: #fee2e2; }
+
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.legend .item { display: inline-flex; align-items: center; gap: 6px; }
+.legend .emoji { font-size: 18px; line-height: 1; }
+.swatch.marker { font-weight: 800; font-size: 15px; color: #64748b; }
+
+.hint { margin: 0; font-size: 12.5px; color: #94a3b8; text-align: center; }
+
+details.rules {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  color: #334155;
+}
+summary { cursor: pointer; font-weight: 600; }
+details ul { margin: 8px 0 4px; padding-left: 18px; }
+details li { margin: 3px 0; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity .25s;
+  pointer-events: none;
+  z-index: 60;
+}
+#toast.show { opacity: 1; }
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+#overlay[hidden] { display: none; }
+
+.card {
+  background: #fff;
+  border-radius: 18px;
+  padding: 30px 44px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, .25);
+}
+.card .tada { font-size: 46px; }
+.card h2 { margin: 8px 0 4px; font-size: 24px; }
+.card p { margin: 4px 0 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card button {
+  font: inherit;
+  background: #0f172a;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 18px;
+  cursor: pointer;
+}
+.card button:hover { background: #1e293b; }
+
+.confetti {
+  position: fixed;
+  top: -16px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti-fall linear forwards;
+  pointer-events: none;
+  z-index: 50;
+}
+@keyframes confetti-fall {
+  to { transform: translateY(108vh) rotate(720deg); }
+}

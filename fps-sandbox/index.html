@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPS Sandbox</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: monospace; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="core.js"></script>
+<script>
+"use strict";
+
+const cv = document.getElementById("game");
+const ctx = cv.getContext("2d");
+const R = window.RayCore;
+
+const MAP = 32;
+const PALETTE = ["#c05040", "#5070c0", "#50a060", "#909090", "#c0a040", "#e0e0e0"];
+const RGB = PALETTE.map(hex => {
+  const n = parseInt(hex.slice(1), 16);
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+});
+const VIEW_DIST = 24, REACH = 7, RADIUS = 0.2, SPEED = 3.2, SENS = 0.0022;
+
+let map = R.makeMap(MAP, MAP);
+// starter layout: a couple of walls with gaps, to reshape
+for (let x = 8; x <= 24; x++) map[12][x] = 1;
+map[12][16] = 0;                       // doorway
+for (let y = 4; y <= 12; y++) map[y][20] = 2;
+map[8][20] = 0;                        // doorway
+map[5][10] = 3; map[5][11] = 3;
+map[16][6] = 4; map[16][7] = 4; map[17][7] = 4;
+
+let px = 4.5, py = 16.5;
+let dirX = 1, dirY = 0, planeX = 0, planeY = 0.66;
+let sel = 1; // selected palette color, 1-based
+let W = 0, H = 0;
+
+function rotate(a) {
+  const c = Math.cos(a), s = Math.sin(a);
+  let x = dirX; dirX = x * c - dirY * s; dirY = x * s + dirY * c;
+  x = planeX; planeX = x * c - planeY * s; planeY = x * s + planeY * c;
+}
+
+// --- input ---
+const keys = {};
+addEventListener("keydown", e => {
+  if (e.code.startsWith("Arrow")) e.preventDefault();
+  keys[e.code] = true;
+  if (e.code >= "Digit1" && e.code <= "Digit6") sel = +e.code.slice(5);
+});
+addEventListener("keyup", e => keys[e.code] = false);
+
+cv.addEventListener("click", () => cv.requestPointerLock());
+addEventListener("mousemove", e => {
+  if (document.pointerLockElement === cv) rotate(e.movementX * SENS);
+});
+cv.addEventListener("mousedown", e => {
+  if (document.pointerLockElement !== cv) return;
+  const pick = R.pickCell(map, px, py, dirX, dirY, REACH);
+  if (e.button === 0 && pick.cell) {
+    if (Math.floor(px) !== pick.cell.x || Math.floor(py) !== pick.cell.y)
+      map[pick.cell.y][pick.cell.x] = sel;
+  } else if (e.button === 2 && pick.hit) {
+    map[pick.hit.y][pick.hit.x] = 0;
+  }
+});
+cv.addEventListener("contextmenu", e => e.preventDefault());
+
+function resize() {
+  W = cv.width = innerWidth;
+  H = cv.height = innerHeight;
+}
+addEventListener("resize", resize);
+resize();
+
+// --- update ---
+function update(dt) {
+  if (keys.ArrowLeft) rotate(2.4 * dt);
+  if (keys.ArrowRight) rotate(-2.4 * dt);
+  const mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+  const my = (keys.KeyS ? 1 : 0) - (keys.KeyW ? 1 : 0);
+  const plen = Math.hypot(planeX, planeY);
+  let vx = dirX * my + planeX / plen * mx;
+  let vy = dirY * my + planeY / plen * mx;
+  const vl = Math.hypot(vx, vy);
+  if (vl > 0) {
+    const step = SPEED * dt / vl;
+    [px, py] = R.tryMove(map, px, py, vx * step, vy * step, RADIUS);
+  }
+}
+
+// --- render ---
+function render() {
+  ctx.fillStyle = "#2c2c46";
+  ctx.fillRect(0, 0, W, H / 2);
+  ctx.fillStyle = "#4c4c4c";
+  ctx.fillRect(0, H / 2, W, H / 2);
+  for (let x = 0; x < W; x++) {
+    const cam = 2 * x / W - 1;
+    const h = R.castRay(map, px, py, dirX + planeX * cam, dirY + planeY * cam);
+    if (!h) continue;
+    const lineH = Math.round(H / h.dist);
+    const y0 = Math.round((H - lineH) / 2);
+    const br = Math.max(0.35, (1 - h.dist / VIEW_DIST) * (h.side ? 0.72 : 1));
+    const [r, g, b] = RGB[map[h.y][h.x] - 1];
+    ctx.fillStyle = `rgb(${r * br | 0},${g * br | 0},${b * br | 0})`;
+    ctx.fillRect(x, y0, 1, lineH);
+  }
+}
+
+function minimap() {
+  const size = 140, scale = size / MAP;
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.fillRect(W - size - 8, 8, size, size);
+  for (let y = 0; y < MAP; y++)
+    for (let x = 0; x < MAP; x++) {
+      const v = map[y][x];
+      if (!v) continue;
+      ctx.fillStyle = PALETTE[v - 1];
+      ctx.fillRect(W - size - 8 + x * scale, 8 + y * scale, scale + 0.5, scale + 0.5);
+    }
+  const cx = W - size - 8 + px * scale, cy = 8 + py * scale;
+  ctx.strokeStyle = "#fff";
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + dirX * 6, cy + dirY * 6);
+  ctx.moveTo(cx - 2, cy); ctx.lineTo(cx + 2, cy);
+  ctx.moveTo(cx, cy - 2); ctx.lineTo(cx, cy + 2);
+  ctx.stroke();
+}
+
+function hud() {
+  ctx.strokeStyle = "rgba(255,255,255,0.8)";
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 7, H / 2); ctx.lineTo(W / 2 + 7, H / 2);
+  ctx.moveTo(W / 2, H / 2 - 7); ctx.lineTo(W / 2, H / 2 + 7);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,0.7)";
+  ctx.font = "13px monospace";
+  ctx.fillText("WASD move · arrows turn · mouse look · 1-6 color · LMB build · RMB delete", 10, 20);
+  if (document.pointerLockElement !== cv)
+    ctx.fillText("click to capture mouse", W / 2 - 80, H / 2 + 40);
+  const bx = 10, by = H - 44, s = 26;
+  for (let i = 0; i < PALETTE.length; i++) {
+    ctx.fillStyle = PALETTE[i];
+    ctx.fillRect(bx + i * (s + 6), by, s, s);
+    if (sel === i + 1) {
+      ctx.strokeStyle = "#fff";
+      ctx.strokeRect(bx + i * (s + 6) - 2, by - 2, s + 4, s + 4);
+    }
+  }
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  update(dt);
+  render();
+  minimap();
+  hud();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

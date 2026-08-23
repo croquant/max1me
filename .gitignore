@@ -1,0 +1,8 @@
+.DS_Store
+._*
+.claude/
+.codex/
+.pi/
+.mcp.json
+.vscode/
+.playwright-mcp/

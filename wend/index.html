@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Wend · Word puzzle</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Wend</h1>
+    <p class="subtitle">Uncover every hidden word. Use every letter once.</p>
+  </header>
+
+  <div class="toolbar">
+    <span id="levelLabel">Puzzle 1</span>
+    <span id="timer">00:00</span>
+    <button id="clearBtn" type="button">Clear</button>
+  </div>
+
+  <div id="grid" aria-label="Wend letter grid"></div>
+  <div id="chips" aria-label="Word lengths still to find"></div>
+  <div id="status">Click adjacent letters to trace a word</div>
+  <div id="found"></div>
+
+  <div class="actions">
+    <button id="submitBtn" type="button" disabled>Submit</button>
+  </div>
+
+  <details class="rules">
+    <summary>How to play</summary>
+    <ul>
+      <li>The grid hides words that snake through adjacent letters, including diagonals.</li>
+      <li>Every letter must be used exactly once, across all the hidden words.</li>
+      <li>The round chips below the grid show the lengths of the words you still need to find.</li>
+      <li>Click letters to trace a word, then Submit. Correct words lock in place.</li>
+    </ul>
+  </details>
+
+  <p class="hint">Finish a puzzle to unlock the next one. Your progress is saved in this browser.</p>
+</main>
+
+<div id="toast" role="status"></div>
+
+<div id="overlay" hidden>
+  <div class="card">
+    <div class="tada">🎉</div>
+    <h2>Solved!</h2>
+    <p id="winTime">—</p>
+    <button id="playAgainBtn" type="button">Next puzzle</button>
+  </div>
+</div>
+
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
