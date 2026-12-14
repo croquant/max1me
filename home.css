@@ -28,36 +28,12 @@ body {
   isolation: isolate;
 }
 
-/* Screen the orange ink through a dot pattern, then overprint the dark dots. */
 .print {
+  width: 100%;
+  height: 100%;
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--orange);
-  mix-blend-mode: multiply;
-}
-
-.print::before,
-.print::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.print::before {
-  mix-blend-mode: screen;
-  background:
-    radial-gradient(circle, #000 5%, #aaa 54%, white 70%) 0 0 / 10px 10px,
-    radial-gradient(ellipse 67% 115% at 110% 0%, #000 22%, #444 45%, #eee 56%, #000 70%, white 93%),
-    radial-gradient(ellipse 63% 56% at 95% 105%, #111 24%, #888 55%, white 84%),
-    radial-gradient(ellipse 62% 40% at -4% -8%, #222, white 85%);
-  background-blend-mode: screen, multiply, multiply;
-  filter: contrast(15);
-}
-
-.print::after {
-  background: radial-gradient(circle, #11151a 37%, transparent 46%) 0 0 / 10px 10px;
-  mask-image: radial-gradient(ellipse at 100% 126%, black 10%, transparent 49%);
 }
 
 main {
@@ -215,11 +191,7 @@ nav a:last-child::after {
 
   .print {
     height: min(87vw, 47svh);
-    mask-image: linear-gradient(black 60%, transparent);
-  }
-
-  .print::after {
-    mask-image: radial-gradient(ellipse 54% 55% at 0% 20%, black, transparent);
+    --stacked: 1;
   }
 
   main {

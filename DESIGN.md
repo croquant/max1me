@@ -90,7 +90,7 @@ The brightest ink belongs to the picture and the smallest mark in the headline.
 - **Paper** (`#fff0d6`) runs to every edge and becomes the text color in a selection.
 - **Ink** (`#0a0d10`) carries type, solid icons, rules and arrows. Selected text sits on ink.
 
-**The Two Inks Rule.** Take both colors from the portrait. Use orange for the print and dark ink for reading.
+**The Two Inks Rule.** Take orange and near-black from the portrait. Blend them through rust in the print and use dark ink for reading.
 
 ## Typography
 
@@ -113,7 +113,9 @@ Stack at widths up to 48rem, or up to 64rem when the aspect ratio is 4:5 or tall
 
 ## Elevation & Depth
 
-Keep the paper flat, with no shadows. Vary the dot size on a 10px grid to build the orange waves. Overprint dark dots at the lower right on wide screens and the upper left on narrow ones. The finer dots in the face keep its features distinct.
+Keep the paper flat, with no shadows. Give each dot a fixed center on a 10px grid and a single fill. Limit the diameter to 7.6px so paper shows between even the darkest dots. Small dots are orange. As they grow, they darken through rust to near-black. The finer dots in the face keep its features distinct.
+
+Use the same noise level for dot size and color. Combine a broad Perlin noise pattern drifting upward over 28 seconds with a finer one drifting right over 36 seconds. Pause when the print is out of view or the tab is hidden. Show a still frame for reduced motion.
 
 **The One Face Rule.** Keep the three expressions aligned so the same face appears to react.
 
