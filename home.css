@@ -1,0 +1,257 @@
+@font-face {
+  font-family: Archivo;
+  src: url("fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #fff0d6;
+  --ink: #0a0d10;
+  --orange: #ff5708;
+  --rust: #a43200;
+  background: var(--paper);
+  scrollbar-color: var(--rust) var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 450 clamp(1rem, 1.74vw, 1.8rem) / 1.4 Archivo, sans-serif;
+  letter-spacing: -0.015em;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Screen the orange ink through a dot pattern, then overprint the dark dots. */
+.print {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--orange);
+  mix-blend-mode: multiply;
+}
+
+.print::before,
+.print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.print::before {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle, #000 5%, #aaa 54%, white 70%) 0 0 / 10px 10px,
+    radial-gradient(ellipse 67% 115% at 110% 0%, #000 22%, #444 45%, #eee 56%, #000 70%, white 93%),
+    radial-gradient(ellipse 63% 56% at 95% 105%, #111 24%, #888 55%, white 84%),
+    radial-gradient(ellipse 62% 40% at -4% -8%, #222, white 85%);
+  background-blend-mode: screen, multiply, multiply;
+  filter: contrast(15);
+}
+
+.print::after {
+  background: radial-gradient(circle, #11151a 37%, transparent 46%) 0 0 / 10px 10px;
+  mask-image: radial-gradient(ellipse at 100% 126%, black 10%, transparent 49%);
+}
+
+main {
+  position: relative;
+  overflow: clip;
+  width: min(100%, 102rem);
+  min-height: 100svh;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 52% 48%;
+  grid-template-rows: auto auto auto;
+  align-content: space-between;
+  align-items: center;
+  row-gap: 2rem;
+  padding: clamp(3rem, 11.5svh, 9rem) 0 clamp(3rem, 10.6svh, 9rem) min(3.85vw, 4rem);
+}
+
+h1, .details, nav {
+  grid-column: 1;
+}
+
+h1 {
+  font-size: min(6.1vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+h1 span {
+  color: var(--orange);
+}
+
+.details p + p {
+  margin-top: 1.4em;
+}
+
+strong {
+  font-size: 1.4em;
+  line-height: 1.65;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.12em;
+  text-decoration-thickness: 0.08em;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--rust);
+}
+
+:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.42em;
+  width: 87%;
+  font-size: 1.12em;
+  font-weight: 600;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.57em;
+  border-top: 2px solid;
+  padding-block: 0.75em;
+  text-decoration: none;
+}
+
+nav svg {
+  width: 1.04em;
+  height: 1.04em;
+  fill: currentColor;
+}
+
+nav a::after {
+  content: "";
+  margin-left: auto;
+  width: 0.6em;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 19 18 2M2 2H18V18' stroke='black' stroke-width='2' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+nav a:last-child::after {
+  transform: rotate(135deg);
+}
+
+.portrait {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  place-self: center;
+  position: absolute;
+  width: min(42vw, 68svh, 43rem);
+  aspect-ratio: 0.76;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.portrait img {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 138%;
+  transform: translate(-50%, -50%) rotate(9deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.smile,
+.wink {
+  visibility: hidden;
+}
+
+.portrait:focus-visible .smile,
+.portrait[data-expression="smile"] .smile,
+.portrait[data-expression="wink"] .wink {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .portrait:hover .smile {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait img {
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .portrait[data-expression="wink"] img {
+    transform: translate(-50%, -50%) rotate(4deg) scale(1.025);
+  }
+}
+
+@media (max-width: 48rem), (max-width: 64rem) and (max-aspect-ratio: 4/5) {
+  body {
+    font-size: clamp(1rem, 3.8vw, 1.25rem);
+  }
+
+  .print {
+    height: min(87vw, 47svh);
+    mask-image: linear-gradient(black 60%, transparent);
+  }
+
+  .print::after {
+    mask-image: radial-gradient(ellipse 54% 55% at 0% 20%, black, transparent);
+  }
+
+  main {
+    max-width: 35rem;
+    grid-template-columns: 100%;
+    align-content: center;
+    gap: clamp(1.25rem, 3svh, 2rem);
+    padding: 1.25rem min(6vw, 2rem);
+  }
+
+  .portrait {
+    position: relative;
+    grid-area: 1 / 1;
+    width: min(53vw, 26svh, 24rem);
+  }
+
+  h1 {
+    font-size: min(11.6vw, 3.9rem);
+  }
+
+  strong {
+    font-size: 1.18em;
+    line-height: 1.4;
+  }
+
+  .details p + p {
+    margin-top: 0.75em;
+  }
+
+  nav {
+    width: 100%;
+    column-gap: 1.1em;
+    font-size: clamp(1rem, 4.6vw, 1.4rem);
+  }
+}

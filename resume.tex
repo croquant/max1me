@@ -1,0 +1,249 @@
+% xelatex
+\documentclass[letterpaper,
+		%twocolumn,
+		10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{metalogo}
+\usepackage{xifthen}
+\usepackage[colorlinks=true,urlcolor=Blue]{hyperref}
+\usepackage{graphicx}
+\usepackage{fontspec}
+\usepackage[T1]{fontenc}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{titlesec}
+\usepackage[margin=1in]{geometry}
+\usepackage{titling}
+\usepackage{libertine}
+
+% Macro to allow image links in XeLaTeX
+\ifxetex
+  \usepackage{letltxmacro}
+  \setlength{\XeTeXLinkMargin}{1pt}
+  \LetLtxMacro\SavedIncludeGraphics\includegraphics
+  \def\includegraphics#1#{% #1 catches optional stuff (star/opt. arg.)
+    \IncludeGraphicsAux{#1}%
+  }%
+  \newcommand*{\IncludeGraphicsAux}[2]{%
+    \XeTeXLinkBox{%
+      \SavedIncludeGraphics#1{#2}%
+    }%
+  }%
+\fi
+%%%%%%%
+
+% Bold contents of a link
+\let\oldhref\href
+\renewcommand{\href}[3][blue]{\oldhref{#2}{\color{#1}{#3}}}
+
+% Your name goes here:
+\author{Maxime Desmet Vanden Stock}
+
+% Update date set to last compile:
+\date{\today}
+
+% Custom title command.
+\renewcommand{\maketitle}{
+	\hspace{.25\textwidth}
+	\begin{minipage}[t]{.5\textwidth}
+\par{\centering{\Huge  \bfseries{\theauthor}}\par}
+	\end{minipage}
+	\begin{minipage}[t]{.25\textwidth}
+{\footnotesize\hfill{}\color{gray}
+\hfill{}Download this document:
+
+\hfill{}\href[gray]{https://max1.me/resume.pdf}{https://max1.me/resume.pdf}
+
+\hfill{}(Last updated \thedate.)
+}
+	\end{minipage}
+}
+
+
+
+% Setting the font I want:
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{sqrcaps}
+
+% Making the \entry command
+\newcommand{\entry}[4]{
+\ifthenelse{\isempty{#3}}
+{\slimentry{#1}{#2}}{
+
+\begin{minipage}[t]{.15\linewidth}
+\hfill \textsc{#1}
+\end{minipage}
+\hfill\vline\hfill
+\begin{minipage}[t]{.80\linewidth}
+{\bf#2}\\\textit{#3} \footnotesize{#4}
+\end{minipage}\\
+\vspace{.2cm}
+}}
+
+\newcommand{\slimentry}[2]{
+
+\begin{minipage}[t]{.15\linewidth}
+\hfill \textsc{#1}
+\end{minipage}
+\hfill\vline\hfill
+\begin{minipage}[t]{.80\linewidth}
+#2
+\end{minipage}\\
+\vspace{.25cm}
+}% end \entry command definition
+
+% Some macros because I'm lazy:
+\newcommand{\osu}{Oregon State University}
+\newcommand{\dvc}{Diablo Valley College}
+\newcommand{\easy}{Easypost Belgium}
+\newcommand{\breev}{Breev}
+
+
+\let\lineheight\baselineskip
+
+% Custom section spacing and formatting
+\titleformat{\part}{\Huge\scshape\filcenter}{}{1em}{}
+\titleformat{\section}{\Large\bf\raggedright}{}{1em}{}[{\titlerule[2pt]}]
+\titlespacing{\section}{0pt}{3pt}{7pt}
+\titleformat{\subsection}{\large\bfseries\centering}{}{0em}{\underline}%[\rule{3cm}{.2pt}]
+\titlespacing{\subsection}{0pt}{7pt}{7pt}
+
+% No indentation
+\setlength{\parindent}{0in}
+
+\begin{document}
+
+\maketitle
+
+\section{Summary}
+
+\begin{minipage}[t]{.5\linewidth}
+\begin{tabular}{rp{.75\linewidth}}
+	\baselineskip=20pt
+	:     & \href{mailto:desmet@max1.me}{desmet@max1.me}\\
+	: &\href{https://max1.me}{https://max1.me}
+\end{tabular}
+\end{minipage}
+\begin{minipage}[t]{.5\linewidth}
+\begin{tabular}{rl}
+	: & \href{http://github.com/croquant}{github.com/croquant}\\
+	: &\href{http://linkedin.com/in/mdvds}{linkedin.com/in/mdvds}
+\end{tabular}
+\end{minipage}
+
+\begin{itemize}
+
+\item Software Engineer at \href{https://www.easypost.eu/}{\easy} since September 2026.
+
+\item Specialized in Machine Learning and Artificial Intelligence.
+
+\item Bachelor of Science from \href{https://engineering.oregonstate.edu/}{Oregon State University} (April 2023).
+
+\end{itemize}
+
+\section{Experience}
+\entry{\small Sep~2026--Present}{Software Engineer}
+	{\easy}
+	{}
+\entry{2025--2026}{Software Engineer}
+{Breev, Brussels, Belgium}
+{Breev: a SaaS platform that automates and streamlines administrative communication and invoicing workflows for SMEs while ensuring security and legal compliance.}
+\entry{2023--2024}{Junior Software Developer}
+	{\easy, Brussels, Belgium}
+	{Easypost Connect: a professional platform to Digitize and automate outgoing document flows easily, securely and cost-efficiently.}
+
+\section{Education}
+
+\entry{2019--2023}
+	{B.S. in Computer Science}
+	{\osu, Corvallis, Oregon, USA}
+	{Focus Area: Applied Computer Science with Specialization in Artificial Intelligence.}
+
+\entry{2017--2019}
+	{Associate in Computer Science}
+	{\dvc, Pleasant Hill, California, USA}
+	{Credits in Computer Science, Mathematics and other general education for transfer to University.}
+
+\entry{2016}
+	{WEP Exchange Program}
+	{Pleasant Hill, California, USA}
+	{English Language exchange. IELTS certificate with a score of 7.}
+
+\entry{2009--2016}
+	{C.E.S.S.}
+	{College du Sacré-Cœur, Ganshoren, Belgium}
+	{Certificate of General Secondary Education.}
+
+\section{Certifications}
+
+\entry{2025}
+	{AWS Certified Solutions Architect – Associate}
+	{Amazon Web Services (AWS)}
+	{\href{https://www.credly.com/badges/54214a2f-bdd5-48a1-b679-33a80919fefe}{[Badge]}}
+
+\entry{2024}
+	{AWS Certified Cloud Practitioner}
+	{Amazon Web Services (AWS)}
+	{\href{https://www.credly.com/badges/6f162f6e-30a9-4c71-9b67-6abe100013a3}{[Badge]}}
+
+\section{Languages}
+
+\entry{Human}
+	{English (Academic Level), French (Native) and Dutch (Limited Proficiency).}
+	{}
+	{}
+
+\entry{Machine}
+	{C, C++, Python, Java, Javascript/Typescript, Bash/Shell, Haskell, PHP; Web Development with HTML, CSS, NodeJS; Frameworks like Django, Flask, React; Databases (MySQL, PostreS, MongoDB); Markup languages including {\LaTeX}, Markdown.}
+	{}
+	{}
+
+\newpage
+\section{Tools}
+
+\subsection{Machine Learning}
+
+Mainly using \textbf{Python} and Jupyter Notebooks. Experienced with the most common Data Science libraries like NumPy, Pandas, Matplotlib; web scraping with Puppeteer and BeautifulSoup. Also familliar with TensorFlow and SkLearn. Capable of writing Neural Networks and using other machine learning algorithms.
+
+\subsection{Cloud Computing}
+
+Amazon Web Services suite. EC2, Lambdas, S3, SQS, DynamoDB, ...
+
+\subsection{GNU/Linux}
+
+Full time \textbf{Linux} user since 2018. Skilled at the command prompt and bash/shell scripting. I run and maintain several web servers. Familiar with Debian, Ubuntu, CentOS, Arch as well as many other Unix based systems.
+
+\subsection{Other Programs}
+
+Virtualization with Docker. Most Spreadsheet software (Excel) and the whole Microsoft Office suite. Image editing with GIMP or Photoshop. 
+\\
+
+\section{Projects}
+
+\entry{2025-}
+	{\href{https://github.com/croquant/sumoracle}{Pro Sumo Manager}}
+	{Online Sumo stable management game. Run your own sumo stable. Sign prospects, plan training, set match plans, and lead your heya to the top tier of Pro Sumo.}
+	{}
+	{}
+
+\entry{2023-}
+	{\href{https://github.com/croquant/sumoracle}{Sumoracle}}
+	{A prediction Engine for Professional Sumo Wrestling}
+	{}
+
+\entry{2021-}
+	{\href{https://github.com/croquant/cfb-oracle}{CFB-Oracle}}
+	{A College Football Analytics \& Prediction Engine. Features a custom ranking algorithm for College Football teams, as well as an AI tool to predict the outcome of future football games and compare them to betting odds. Useful for sports betting.}
+	{}
+
+\entry{2021-2022}
+	{\href{https://github.com/CS461PollingApplication/ALeRT}{ALeRT}}
+	{A Classroom Polling application. For interactive lectures. Allows more engagement between students and teachers in the classroom or online. Developed in a team at Oregon State University for the Final Senior project. Owned by the Physics department at OSU. Advisor: \href{https://science.oregonstate.edu/directory/evan-m-thatcher}{Dr. Evan Thatcher}.}
+	{}
+
+\entry{2019}
+	{\href{https://github.com/Croquant/GifGetter}{GifGetter}}
+	{A tool to convert Youtube videos to animated GIF files. Features a GIF editor and a gallery.}
+	{}
+
+
+\end{document}
